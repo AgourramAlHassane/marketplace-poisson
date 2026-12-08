@@ -1,36 +1,88 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import "./App.css";
+
 const etapesSuivi = [
   "Confirmée",
   "Prête à récupérer",
   "En route",
   "Livrée"
 ];
+
 export default function App() {
-  const [produits, setProduits] = useState([
-    { id: 1, nom: "Sardines", prixParKg: 20, stockKg: 8 },
-    { id: 2, nom: "Crevettes", prixParKg: 80, stockKg: 5 }
-  ]);
-
-  const [produitId, setProduitId] = useState(1);
-
-  const produit = produits.find((article) => article.id === produitId);
-
+  const [produits, setProduits] = useState([]);
+  const [produitId, setProduitId] = useState(null);
   const [quantite, setQuantite] = useState("1");
-  const montant = Number(quantite) * produit.prixParKg;
   const [message, setMessage] = useState("");
   const [commande, setCommande] = useState(null);
+  const [chargement, setChargement] = useState(true);
+  const [erreur, setErreur] = useState("");
+
+  // Récupération des produits depuis Laravel
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch("/api/products", {
+      signal: controller.signal
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Erreur de chargement");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        const articles = data.map((article) => ({
+          id: article.id,
+          nom: article.nom,
+          prixParKg: article.prix,
+          stockKg: article.stock
+        }));
+
+        setProduits(articles);
+
+        if (articles.length > 0) {
+          setProduitId(articles[0].id);
+        }
+
+        setChargement(false);
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          setErreur("Impossible de charger les produits.");
+          setChargement(false);
+          console.error(error);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const produit = produits.find(
+    (article) => article.id === produitId
+  );
+
+  const montant = produit
+    ? Number(quantite) * produit.prixParKg
+    : 0;
 
   function commander() {
+    if (!produit) return;
+
     const quantiteKg = Number(quantite);
 
     if (!Number.isInteger(quantiteKg) || quantiteKg < 1) {
-      setMessage("Saisissez un nombre entier de kilos, supérieur à zéro.");
+      setMessage(
+        "Saisissez un nombre entier de kilos, supérieur à zéro."
+      );
       return;
     }
 
     if (quantiteKg > produit.stockKg) {
-      setMessage(`Stock insuffisant. Il reste ${produit.stockKg} kg.`);
+      setMessage(
+        `Stock insuffisant. Il reste ${produit.stockKg} kg.`
+      );
       return;
     }
 
@@ -53,8 +105,12 @@ export default function App() {
       total: montant,
       statut: "Confirmée"
     });
-    setMessage(`Commande confirmée : ${quantiteKg} kg de ${produit.nom.toLowerCase()}.`);
+
+    setMessage(
+      `Commande confirmée : ${quantiteKg} kg de ${produit.nom.toLowerCase()}.`
+    );
   }
+
   function avancerSuivi() {
     if (!commande || commande.statut === "Livrée") {
       return;
@@ -68,10 +124,23 @@ export default function App() {
       statut: prochainStatut
     });
   }
-  
+
+  if (chargement) {
+    return <p>Chargement des produits...</p>;
+  }
+
+  if (erreur) {
+    return <p role="alert">{erreur}</p>;
+  }
+
+  if (!produit) {
+    return <p>Aucun produit disponible.</p>;
+  }
+
   return (
     <main>
       <h1>Marché de la mer</h1>
+
       <div>
         {produits.map((article) => (
           <button
@@ -88,10 +157,15 @@ export default function App() {
           </button>
         ))}
       </div>
+
       <h2>{produit.nom}</h2>
       <p>{produit.prixParKg} DH/kg</p>
       <p>{produit.stockKg} kg en stock</p>
-      <label htmlFor="quantite">Quantité souhaitée (kg)</label>
+
+      <label htmlFor="quantite">
+        Quantité souhaitée (kg)
+      </label>
+
       <input
         id="quantite"
         type="number"
@@ -99,17 +173,22 @@ export default function App() {
         value={quantite}
         onChange={(event) => setQuantite(event.target.value)}
       />
+
       <p>Total estimé : {montant} DH</p>
+
       <button type="button" onClick={commander}>
         Commander
       </button>
+
       <p role="status">{message}</p>
+
       {commande && (
         <section className="commande-card">
           <h2>Dernière commande</h2>
           <p>{commande.produit} — {commande.quantiteKg} kg</p>
           <p>Total de la commande : {commande.total} DH</p>
           <p>Statut : {commande.statut}</p>
+
           <button
             type="button"
             onClick={avancerSuivi}
