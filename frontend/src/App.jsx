@@ -71,7 +71,7 @@ export default function App() {
   
   return (
     <main>
-      <h1>Catalogue des produits de la mer</h1>
+      <h1>Marché de la mer</h1>
       <div>
         {produits.map((article) => (
           <button
