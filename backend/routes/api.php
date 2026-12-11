@@ -3,15 +3,17 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
 
-// Routes publiques : authentification
+// Authentification publique
 Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:6,1');
 
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:6,1');
 
-// Routes publiques : catalogue
+// Catalogue public
 Route::get('/products', [ProductController::class, 'index']);
 
 Route::get('/products/{product}', [ProductController::class, 'show'])
@@ -21,7 +23,6 @@ Route::get('/products/{product}', [ProductController::class, 'show'])
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/user', [AuthController::class, 'user']);
-
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Tests des rôles
@@ -49,7 +50,31 @@ Route::middleware('auth:sanctum')->group(function () {
         ]);
     })->middleware('role:admin');
 
-    // Gestion des produits par le vendeur
+    // Espace client
+    Route::middleware('role:client')->group(function () {
+
+        // Panier
+        Route::get('/cart', [CartController::class, 'index']);
+
+        Route::post('/cart', [CartController::class, 'store']);
+
+        Route::delete('/cart', [CartController::class, 'clear']);
+
+        Route::delete('/cart/{id}', [
+            CartController::class, 'destroy'
+        ])->whereNumber('id');
+
+        // Commandes
+        Route::get('/orders', [OrderController::class, 'index']);
+
+        Route::post('/orders', [OrderController::class, 'store']);
+
+        Route::get('/orders/{order}', [
+            OrderController::class, 'show'
+        ])->whereNumber('order');
+    });
+
+    // Espace vendeur
     Route::middleware('role:vendeur')->group(function () {
 
         Route::get('/vendeur/products', [
@@ -59,9 +84,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/products', [
             ProductController::class, 'store'
         ]);
+
+        Route::get('/vendeur/orders', [
+            OrderController::class, 'vendeurOrders'
+        ]);
+
+        Route::patch('/vendeur/order-items/{item}/prepare', [
+            OrderController::class, 'preparer'
+        ])->whereNumber('item');
     });
 
-    // Modification et suppression des produits
+    // Gestion des produits
     Route::middleware('role:vendeur,admin')->group(function () {
 
         Route::put('/products/{product}', [
