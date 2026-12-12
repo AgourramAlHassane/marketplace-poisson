@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Services\DeliveryService;
 
 class OrderController extends Controller
 {
@@ -143,42 +144,53 @@ class OrderController extends Controller
 
     // Marquer un article comme prêt
     public function preparer(Request $request, OrderItem $item)
-    {
+{
+    abort_unless(
+        $item->vendeur_id == $request->user()->id,
+        403
+    );
+
+    $order = DB::transaction(function () use ($item) {
+
+        $order = Order::whereKey($item->order_id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
         abort_unless(
-            $item->vendeur_id == $request->user()->id,
-            403
+            in_array($order->statut, ['confirmee', 'prete']),
+            409,
+            'Cette commande ne peut plus être modifiée.'
         );
 
-        return DB::transaction(function () use ($item) {
+        $item->update([
+            'statut' => 'pret',
+        ]);
 
-            $order = Order::whereKey($item->order_id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        $reste = $order->items()
+            ->where('statut', '!=', 'pret')
+            ->exists();
 
-            abort_unless(
-                in_array($order->statut, ['confirmee', 'prete']),
-                409,
-                'Cette commande ne peut plus être modifiée.'
-            );
-
-            $item->update([
-                'statut' => 'pret',
+        if (!$reste) {
+            $order->update([
+                'statut' => 'prete',
             ]);
+        }
 
-            $reste = $order->items()
-                ->where('statut', '!=', 'pret')
-                ->exists();
+        return $order;
+    }, 3);
 
-            if (!$reste) {
-                $order->update([
-                    'statut' => 'prete',
-                ]);
-            }
-
-            return response()->json([
-                'message' => 'Article préparé.',
-                'statut_commande' => $order->statut,
-            ]);
-        }, 3);
+    // Attribution automatique du livreur
+    if ($order->statut === 'prete') {
+        app(DeliveryService::class)
+            ->attribuerCommandesEnAttente();
     }
+
+    $order->refresh();
+
+    return response()->json([
+        'message' => 'Article préparé.',
+        'statut_commande' => $order->statut,
+        'livreur_id' => $order->livreur_id,
+    ]);
+}
 }

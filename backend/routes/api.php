@@ -5,6 +5,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\DeliveryController;
 
 // Authentification publique
 Route::post('/register', [AuthController::class, 'register'])
@@ -16,13 +17,15 @@ Route::post('/login', [AuthController::class, 'login'])
 // Catalogue public
 Route::get('/products', [ProductController::class, 'index']);
 
-Route::get('/products/{product}', [ProductController::class, 'show'])
-    ->whereNumber('product');
+Route::get('/products/{product}', [
+    ProductController::class, 'show'
+])->whereNumber('product');
 
 // Routes protégées
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/user', [AuthController::class, 'user']);
+
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Tests des rôles
@@ -53,21 +56,29 @@ Route::middleware('auth:sanctum')->group(function () {
     // Espace client
     Route::middleware('role:client')->group(function () {
 
-        // Panier
-        Route::get('/cart', [CartController::class, 'index']);
+        Route::get('/cart', [
+            CartController::class, 'index'
+        ]);
 
-        Route::post('/cart', [CartController::class, 'store']);
+        Route::post('/cart', [
+            CartController::class, 'store'
+        ]);
 
-        Route::delete('/cart', [CartController::class, 'clear']);
+        Route::delete('/cart', [
+            CartController::class, 'clear'
+        ]);
 
         Route::delete('/cart/{id}', [
             CartController::class, 'destroy'
         ])->whereNumber('id');
 
-        // Commandes
-        Route::get('/orders', [OrderController::class, 'index']);
+        Route::get('/orders', [
+            OrderController::class, 'index'
+        ]);
 
-        Route::post('/orders', [OrderController::class, 'store']);
+        Route::post('/orders', [
+            OrderController::class, 'store'
+        ]);
 
         Route::get('/orders/{order}', [
             OrderController::class, 'show'
@@ -104,5 +115,41 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/products/{product}', [
             ProductController::class, 'destroy'
         ])->whereNumber('product');
+    });
+
+    // Espace livreur
+    Route::middleware('role:livreur')->group(function () {
+
+        Route::get('/livreur/livraisons', [
+            DeliveryController::class, 'mesLivraisons'
+        ]);
+
+        Route::patch('/livreur/disponibilite', [
+            DeliveryController::class, 'disponibilite'
+        ]);
+
+        Route::patch('/livreur/orders/{order}/statut', [
+            DeliveryController::class, 'updateStatut'
+        ])->whereNumber('order');
+    });
+
+    // Espace administrateur
+    Route::middleware('role:admin')->group(function () {
+
+        Route::get('/admin/livreurs', [
+            DeliveryController::class, 'livreurs'
+        ]);
+
+        Route::get('/admin/orders', [
+            DeliveryController::class, 'adminOrders'
+        ]);
+
+        Route::patch('/admin/orders/{order}/assigner', [
+            DeliveryController::class, 'assigner'
+        ])->whereNumber('order');
+
+        Route::post('/admin/attribution-automatique', [
+            DeliveryController::class, 'attributionAutomatique'
+        ]);
     });
 });
