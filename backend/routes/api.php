@@ -113,6 +113,10 @@ Route::middleware('auth:sanctum')->group(function () {
             OrderController::class, 'show'
         ])->whereNumber('order');
 
+        Route::get('/orders/{order}/pdf', [
+            OrderController::class, 'downloadPdf'
+        ])->whereNumber('order');
+
         // Favoris
         Route::get('/favorites', [
             FavoriteController::class, 'index'

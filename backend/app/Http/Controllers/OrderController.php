@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Services\DeliveryService;
 use App\Models\MarketplaceNotification;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class OrderController extends Controller
 {
@@ -212,4 +213,19 @@ foreach ($vendeurs as $vendeurId) {
         'livreur_id' => $order->livreur_id,
     ]);
 }
+
+public function downloadPdf(Request $request, Order $order)
+{
+    abort_unless(
+        (int) $order->client_id === (int) $request->user()->id,
+        403
+    );
+
+    $order->load(['client:id,name', 'items.vendeur:id,name']);
+
+    return Pdf::loadView('pdf.order-summary', ['order' => $order])
+        ->setPaper('a4')
+        ->download("commande-{$order->id}.pdf");
+}
+
 }
