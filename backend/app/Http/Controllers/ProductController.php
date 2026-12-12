@@ -11,7 +11,9 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $query = Product::with('vendeur:id,name')
-            ->whereNotNull('vendeur_id');
+    ->withAvg('reviews', 'note')
+    ->withCount('reviews')
+    ->whereNotNull('vendeur_id');
 
         if ($request->filled('search')) {
             $query->where(

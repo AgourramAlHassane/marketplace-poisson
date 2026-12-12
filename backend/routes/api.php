@@ -6,6 +6,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AdminController;
 
 // Authentification publique
 Route::post('/register', [AuthController::class, 'register'])
@@ -21,12 +26,34 @@ Route::get('/products/{product}', [
     ProductController::class, 'show'
 ])->whereNumber('product');
 
+Route::get('/products/{product}/reviews', [
+    ReviewController::class, 'index'
+])->whereNumber('product');
+
 // Routes protégées
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/user', [AuthController::class, 'user']);
 
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Tableau de bord
+    Route::get('/dashboard', [
+        DashboardController::class, 'index'
+    ]);
+
+    // Notifications
+    Route::get('/notifications', [
+        NotificationController::class, 'index'
+    ]);
+
+    Route::patch('/notifications/read-all', [
+        NotificationController::class, 'toutLire'
+    ]);
+
+    Route::patch('/notifications/{id}/read', [
+        NotificationController::class, 'lire'
+    ])->whereNumber('id');
 
     // Tests des rôles
     Route::get('/client/test', function () {
@@ -56,6 +83,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Espace client
     Route::middleware('role:client')->group(function () {
 
+        // Panier
         Route::get('/cart', [
             CartController::class, 'index'
         ]);
@@ -72,6 +100,7 @@ Route::middleware('auth:sanctum')->group(function () {
             CartController::class, 'destroy'
         ])->whereNumber('id');
 
+        // Commandes
         Route::get('/orders', [
             OrderController::class, 'index'
         ]);
@@ -83,6 +112,28 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/orders/{order}', [
             OrderController::class, 'show'
         ])->whereNumber('order');
+
+        // Favoris
+        Route::get('/favorites', [
+            FavoriteController::class, 'index'
+        ]);
+
+        Route::post('/favorites/{product}', [
+            FavoriteController::class, 'store'
+        ])->whereNumber('product');
+
+        Route::delete('/favorites/{id}', [
+            FavoriteController::class, 'destroy'
+        ])->whereNumber('id');
+
+        // Avis
+        Route::post('/products/{product}/reviews', [
+            ReviewController::class, 'store'
+        ])->whereNumber('product');
+
+        Route::delete('/products/{id}/reviews', [
+            ReviewController::class, 'destroy'
+        ])->whereNumber('id');
     });
 
     // Espace vendeur
@@ -150,6 +201,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::post('/admin/attribution-automatique', [
             DeliveryController::class, 'attributionAutomatique'
+        ]);
+
+        // Gestion des utilisateurs
+        Route::get('/admin/users', [
+            AdminController::class, 'users'
+        ]);
+
+        Route::post('/admin/users', [
+            AdminController::class, 'store'
         ]);
     });
 });

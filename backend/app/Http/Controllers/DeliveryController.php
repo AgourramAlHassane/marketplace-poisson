@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\DeliveryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\MarketplaceNotification;
 
 class DeliveryController extends Controller
 {
@@ -168,6 +169,17 @@ class DeliveryController extends Controller
             $order->update([
                 'statut' => $nouveauStatut,
             ]);
+            $message = $nouveauStatut === 'en_route'
+    ? "Votre commande #{$order->id} est en route."
+    : "Votre commande #{$order->id} a été livrée.";
+
+MarketplaceNotification::create([
+    'user_id' => $order->client_id,
+    'titre' => $nouveauStatut === 'en_route'
+        ? 'Commande en route'
+        : 'Commande livrée',
+    'message' => $message,
+]);
 
             // Libérer le livreur après livraison
             if ($nouveauStatut === 'livree') {

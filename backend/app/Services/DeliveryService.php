@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use App\Models\MarketplaceNotification;
 
 class DeliveryService
 {
@@ -48,7 +49,19 @@ class DeliveryService
             // Le livreur devient indisponible
             $livreur->disponible = false;
             $livreur->save();
+// Notification du livreur
+MarketplaceNotification::create([
+    'user_id' => $livreur->id,
+    'titre' => 'Nouvelle livraison',
+    'message' => "La commande #{$order->id} vous a été attribuée.",
+]);
 
+// Notification du client
+MarketplaceNotification::create([
+    'user_id' => $order->client_id,
+    'titre' => 'Livreur attribué',
+    'message' => "Un livreur a été attribué à votre commande #{$order->id}.",
+]);
             return $livreur;
         }, 3);
     }

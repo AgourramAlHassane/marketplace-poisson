@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Services\DeliveryService;
+use App\Models\MarketplaceNotification;
 
 class OrderController extends Controller
 {
@@ -118,7 +119,25 @@ class OrderController extends Controller
 
             // Vider le panier après confirmation
             CartItem::where('user_id', $userId)->delete();
+// Notification du client
+MarketplaceNotification::create([
+    'user_id' => $userId,
+    'titre' => 'Commande confirmée',
+    'message' => "Votre commande #{$order->id} a été confirmée.",
+]);
 
+// Notification de chaque vendeur concerné
+$vendeurs = $order->items()
+    ->distinct()
+    ->pluck('vendeur_id');
+
+foreach ($vendeurs as $vendeurId) {
+    MarketplaceNotification::create([
+        'user_id' => $vendeurId,
+        'titre' => 'Nouvelle commande',
+        'message' => "Vous avez reçu la commande #{$order->id}.",
+    ]);
+}
             return $order->load('items');
         }, 3);
 

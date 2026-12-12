@@ -33,4 +33,8 @@ class Product extends Model
             'vendeur_id'
         );
     }
+    public function reviews()
+{
+    return $this->hasMany(Review::class);
+}
 }
