@@ -14,8 +14,8 @@ class Review extends Model
     ];
 
     protected $casts = [
-        'note' => 'integer',
-    ];
+    'note' => 'float',
+];
 
     public function user()
     {

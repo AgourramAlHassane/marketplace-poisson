@@ -17,13 +17,15 @@ export default function App() {
   const [commande, setCommande] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
+  const [page, setPage] = useState(1);
+  const [dernierePage, setDernierePage] = useState(1);
 
   // Récupération des produits depuis Laravel
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("/api/products", {
-      signal: controller.signal
+    fetch(`/api/products?page=${page}&per_page=12`, {
+      signal: controller.signal,
     })
       .then((response) => {
         if (!response.ok) {
@@ -33,7 +35,7 @@ export default function App() {
         return response.json();
       })
       .then((data) => {
-        const articles = data.map((article) => ({
+        const articles = data.data.map((article) => ({
           id: article.id,
           nom: article.nom,
           prixParKg: article.prix,
@@ -41,7 +43,7 @@ export default function App() {
         }));
 
         setProduits(articles);
-
+        setDernierePage(data.last_page);
         if (articles.length > 0) {
           setProduitId(articles[0].id);
         }
@@ -57,7 +59,7 @@ export default function App() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [page]);
 
   const produit = produits.find(
     (article) => article.id === produitId
@@ -157,6 +159,26 @@ export default function App() {
           </button>
         ))}
       </div>
+
+      <nav aria-label="Pagination du catalogue">
+  <button
+    type="button"
+    disabled={page <= 1}
+    onClick={() => setPage((current) => current - 1)}
+  >
+    Précédent
+  </button>
+
+  <span> Page {page} sur {dernierePage} </span>
+
+  <button
+    type="button"
+    disabled={page >= dernierePage}
+    onClick={() => setPage((current) => current + 1)}
+  >
+    Suivant
+  </button>
+</nav>
 
       <h2>{produit.nom}</h2>
       <p>{produit.prixParKg} DH/kg</p>

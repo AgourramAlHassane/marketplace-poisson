@@ -30,9 +30,17 @@ class ProductController extends Controller
             );
         }
 
-        return response()->json(
-            $query->latest()->get()
-        );
+        $validated = $request->validate([
+    'page' => ['sometimes', 'required', 'integer', 'min:1'],
+    'per_page' => ['sometimes', 'required', 'integer', 'min:1', 'max:50'],
+]);
+
+return response()->json(
+    $query->latest()
+        ->orderByDesc('id')
+        ->paginate((int) ($validated['per_page'] ?? 12))
+        ->withQueryString()
+);
     }
 
     // Afficher un produit

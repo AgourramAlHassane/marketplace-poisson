@@ -31,7 +31,7 @@ class ReviewController extends Controller
     public function store(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'note' => 'required|integer|min:1|max:5',
+            'note' => 'required|numeric|min:1|max:5|decimal:0,1',
             'commentaire' => 'nullable|string|max:1000',
         ]);
 
