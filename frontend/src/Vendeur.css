@@ -1,0 +1,73 @@
+.fv {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1rem, 3vw, 2rem) 4rem;
+  color: #071f33;
+  text-align: left;
+}
+.fv *, .fv *::before, .fv *::after { box-sizing: border-box; }
+.fv h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin: 0 auto 0 0; }
+.fv h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
+.fv-actions, .fv-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.fv > .fv-actions { margin-bottom: 1.5rem; }
+.fv button { cursor: pointer; }
+.fv button:disabled { opacity: .55; cursor: wait; }
+.fv-secondary, .fv-delete {
+  background: white;
+  font: inherit;
+  padding: .65rem 1rem;
+  border: 1px solid #00767a;
+  color: #00636a;
+  border-radius: 8px;
+}
+.fv-secondary:hover { background: #edf8f8; }
+.fv .fv-delete { border: 0; padding-inline: 0; text-decoration: underline; }
+.fv .fv-delete, .fv-low, .fv [role="alert"] { color: #ab2133; }
+.fv [role="status"] { color: #00645f; }
+.fv [role] { margin-block: 1rem; }
+.fv-stats, .fv-form fieldset {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.5rem 0;
+}
+.fv-stats > div, .fv-form, .fv-row {
+  padding: 1.25rem;
+  border: 1px solid #d9e5ed;
+  border-radius: 14px;
+}
+.fv-stats > div, .fv-form { background: #f5f8fa; }
+.fv-stats dt, .fv-name span { color: #526477; }
+.fv-stats dd { margin: .6rem 0 0; font-size: 1.6rem; font-weight: 700; overflow-wrap: anywhere; }
+.fv-stats > div:first-child { background: #071f33; color: white; }
+.fv-stats > div:first-child dt { color: #cdf4ef; }
+.fv-row { gap: 1.5rem; margin-bottom: .85rem; }
+.fv-row img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 10px; }
+.fv-name { flex: 1 1 11rem; min-width: 0; }
+.fv-form fieldset { border: 0; padding: 0; min-width: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.fv-form label { display: grid; gap: .5rem; min-width: 0; }
+.fv-wide { grid-column: 1 / -1; }
+.fv-form input, .fv-form textarea, .fv input[type="search"] {
+  background: white;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c6d7e3;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  padding: .75rem;
+}
+.fv input[type="search"] { max-width: 24rem; }
+.fv input[type="checkbox"] { accent-color: #00767a; }
+.fv textarea { resize: vertical; }
+@media (max-width: 760px) {
+  .fv-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .fv-row .fv-actions { width: 100%; }
+}
+@media (max-width: 540px) {
+  .fv-stats, .fv-form fieldset { grid-template-columns: minmax(0,1fr); }
+  .fv h1 { width: 100%; }
+  .fv-row { gap: .85rem; }
+}

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import EspaceVendeur from "./EspaceVendeur";
 import AvisProduit from "./AvisProduit";
 import { articleCatalogue, Coeur, GrilleProduits, useFavoris } from "./Favoris";
 import Panier from "./Panier";
 import MesCommandes from "./MesCommandes";
+import CommandesVendeur from "./CommandesVendeur";
 
 const etapesSuivi = [
   "Confirmée",
@@ -27,7 +29,8 @@ export default function App() {
   const [rechercheAppliquee, setRechercheAppliquee] = useState("");
   const [categorie, setCategorie] = useState("");
   const [ajoutEnCours, setAjoutEnCours] = useState(false);
-  const [vueClient, setVueClient] = useState(null);
+  const [versionCatalogue, setVersionCatalogue] = useState(0);
+  const [vueActive, setVueActive] = useState(null);
 
   const loginDialogRef = useRef(null);
   const [connexionEnCours, setConnexionEnCours] = useState(false);
@@ -132,7 +135,7 @@ export default function App() {
       });
 
       if (response.ok || response.status === 401) {
-        setVueClient(null);
+        setVueActive(null);
         setSession(null);
         return;
       }
@@ -236,7 +239,7 @@ export default function App() {
       });
 
     return () => controller.abort();
-  }, [page, rechercheAppliquee, categorie]);
+  }, [page, rechercheAppliquee, categorie, versionCatalogue]);
 
   function voirProduit(article) {
     setProduit(article);
@@ -355,19 +358,19 @@ export default function App() {
     }
   }
 
-  function ouvrirVueClient(event, vue) {
+  function ouvrirVue(event, vue) {
     event.preventDefault();
-    setVueClient(vue);
+    setVueActive(vue);
     setProduit(null);
     setMessage("");
     window.scrollTo(0, 0);
   }
 
   function retourAuCatalogue(event) {
-    if (!produit && !vueClient) return;
+    if (!produit && !vueActive) return;
 
     event.preventDefault();
-    setVueClient(null);
+    setVueActive(null);
     setProduit(null);
     setMessage("");
     window.scrollTo(0, 0);
@@ -395,25 +398,40 @@ export default function App() {
                   <>
                     <a
                       href="#panier"
-                      aria-current={vueClient === "panier" ? "page" : undefined}
-                      onClick={(event) => ouvrirVueClient(event, "panier")}
+                      aria-current={vueActive === "panier" ? "page" : undefined}
+                      onClick={(event) => ouvrirVue(event, "panier")}
                     >
                       Panier
                     </a>
                     <a
                       href="#mes-commandes"
-                      aria-current={vueClient === "commandes" ? "page" : undefined}
-                      onClick={(event) => ouvrirVueClient(event, "commandes")}
+                      aria-current={vueActive === "commandes" ? "page" : undefined}
+                      onClick={(event) => ouvrirVue(event, "commandes")}
                     >
                       Mes commandes
                     </a>
                     <a
                       href="#mes-favoris"
-                      aria-current={vueClient === "favoris" ? "page" : undefined}
-                      onClick={(event) => ouvrirVueClient(event, "favoris")}
+                      aria-current={vueActive === "favoris" ? "page" : undefined}
+                      onClick={(event) => ouvrirVue(event, "favoris")}
                     >
                       Mes favoris
                     </a>
+                  </>
+                )}
+                {session.user.role === "vendeur" && (
+                  <>
+                    {[
+                      ["tableau-vendeur", "Tableau de bord"],
+                      ["mes-produits", "Mes produits"],
+                      ["vendeur", "Commandes reçues"],
+                    ].map(([vue, titre]) => (
+                      <a key={vue} href={vue === "vendeur" ? "#commandes-vendeur" : "#" + vue}
+                        aria-current={vueActive === vue ? "page" : undefined}
+                        onClick={(event) => ouvrirVue(event, vue)}>
+                        {titre}
+                      </a>
+                    ))}
                   </>
                 )}
                 <span>Bonjour, {session.user.name}</span>
@@ -590,13 +608,32 @@ export default function App() {
           </p>
         )}
 
-        {vueClient === "commandes" && session?.user?.role === "client" ? (
+        {["mes-produits", "tableau-vendeur"].includes(vueActive) && session?.user?.role === "vendeur" ? (
+          <EspaceVendeur
+            key={session.user.id + "-" + vueActive}
+            vue={vueActive}
+            token={session.token}
+            ouvrir={ouvrirVue}
+            onRetour={retourAuCatalogue}
+            onChangeCatalogue={() => {
+              setPage(1);
+              setErreur("");
+              setVersionCatalogue((v) => v + 1);
+            }}
+          />
+        ) : vueActive === "vendeur" && session?.user?.role === "vendeur" ? (
+          <CommandesVendeur
+            key={session.user.id}
+            token={session.token}
+            onRetour={retourAuCatalogue}
+          />
+        ) : vueActive === "commandes" && session?.user?.role === "client" ? (
           <MesCommandes
             key={session.user.id}
             token={session.token}
             onRetour={retourAuCatalogue}
           />
-        ) : vueClient === "panier" && session?.user?.role === "client" ? (
+        ) : vueActive === "panier" && session?.user?.role === "client" ? (
           <Panier
             key={session.user.id}
             token={session.token}
@@ -611,11 +648,11 @@ export default function App() {
             <button
               className="fiche-produit__retour"
               type="button"
-              onClick={vueClient === "favoris"
-                ? (event) => ouvrirVueClient(event, "favoris")
+              onClick={vueActive === "favoris"
+                ? (event) => ouvrirVue(event, "favoris")
                 : retourAuCatalogue}
             >
-              {vueClient === "favoris" ? "← Retour aux favoris" : "← Retour au catalogue"}
+              {vueActive === "favoris" ? "← Retour aux favoris" : "← Retour au catalogue"}
             </button>
 
             <div className="fiche-produit__grille">
@@ -692,7 +729,7 @@ export default function App() {
               session={session}
             />
           </section>
-        ) : vueClient === "favoris" && estClient ? (
+        ) : vueActive === "favoris" && estClient ? (
           <section className="fiche-produit mes-favoris" id="mes-favoris">
             <button type="button" className="fiche-produit__retour" onClick={retourAuCatalogue}>
               ← Retour au catalogue
