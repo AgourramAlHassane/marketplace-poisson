@@ -617,7 +617,8 @@ body {
   outline-offset: 2px;
 }
 
-.catalogue-filtres input[type="search"]::-webkit-search-cancel-button {
+.catalogue-filtres input[type="search"]::-webkit-search-cancel-button,
+#mes-produits input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;
