@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import EspaceLivreur from "./EspaceLivreur";
 import EspaceVendeur from "./EspaceVendeur";
 import AvisProduit from "./AvisProduit";
 import { articleCatalogue, Coeur, GrilleProduits, useFavoris } from "./Favoris";
@@ -434,6 +435,20 @@ export default function App() {
                     ))}
                   </>
                 )}
+                {session.user.role === "livreur" && (
+                  <>
+                    <a href="#tableau-livreur"
+                      aria-current={vueActive === "tableau-livreur" ? "page" : undefined}
+                      onClick={(event) => ouvrirVue(event, "tableau-livreur")}>
+                      Tableau de bord
+                    </a>
+                    <a href="#mes-livraisons"
+                      aria-current={vueActive === "mes-livraisons" ? "page" : undefined}
+                      onClick={(event) => ouvrirVue(event, "mes-livraisons")}>
+                      Mes livraisons
+                    </a>
+                  </>
+                )}
                 <span>Bonjour, {session.user.name}</span>
                 <button
                   type="button"
@@ -608,7 +623,15 @@ export default function App() {
           </p>
         )}
 
-        {["mes-produits", "tableau-vendeur"].includes(vueActive) && session?.user?.role === "vendeur" ? (
+        {session?.user?.role === "livreur" && ["tableau-livreur", "mes-livraisons"].includes(vueActive) ? (
+          <EspaceLivreur
+            key={session.user.id}
+            token={session.token}
+            vue={vueActive}
+            ouvrir={ouvrirVue}
+            onRetour={retourAuCatalogue}
+          />
+        ) : ["mes-produits", "tableau-vendeur"].includes(vueActive) && session?.user?.role === "vendeur" ? (
           <EspaceVendeur
             key={session.user.id + "-" + vueActive}
             vue={vueActive}
