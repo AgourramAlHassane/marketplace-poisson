@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import AvisProduit from "./AvisProduit";
+import { articleCatalogue, Coeur, GrilleProduits, useFavoris } from "./Favoris";
 import Panier from "./Panier";
 import MesCommandes from "./MesCommandes";
 
@@ -12,7 +14,7 @@ const etapesSuivi = [
 
 export default function App() {
   const [produits, setProduits] = useState([]);
-  const [produitId, setProduitId] = useState(null);
+  const [produit, setProduit] = useState(null);
   const [quantite, setQuantite] = useState("1");
   const [message, setMessage] = useState("");
   const [ajoutReussi, setAjoutReussi] = useState(false);
@@ -42,6 +44,9 @@ export default function App() {
       return null;
     }
   });
+
+  const estClient = session?.user?.role === "client";
+  const favoris = useFavoris(estClient ? session.token : null);
 
   useEffect(() => {
     if (session) {
@@ -218,20 +223,8 @@ export default function App() {
       .then((data) => {
         if (controller.signal.aborted) return;
 
-        const articles = data.data.map((article) => ({
-          id: article.id,
-          nom: article.nom,
-          prixParKg: article.prix,
-          stockKg: article.stock,
-          vendeur: article.vendeur?.name ?? "Poissonnier",
-          image: article.image,
-        }));
-
-        setProduits(articles);
-        setProduitId(null);
+        setProduits(data.data.map(articleCatalogue));
         setDernierePage(data.last_page);
-        setQuantite("1");
-        setMessage("");
         setChargement(false);
       })
       .catch((error) => {
@@ -245,7 +238,13 @@ export default function App() {
     return () => controller.abort();
   }, [page, rechercheAppliquee, categorie]);
 
-  const produit = produits.find((article) => article.id === produitId);
+  function voirProduit(article) {
+    setProduit(article);
+    setQuantite("1");
+    setMessage("");
+    window.scrollTo(0, 0);
+  }
+
   const montant = produit ? Number(quantite) * produit.prixParKg : 0;
 
   function preparerChargement() {
@@ -359,7 +358,7 @@ export default function App() {
   function ouvrirVueClient(event, vue) {
     event.preventDefault();
     setVueClient(vue);
-    setProduitId(null);
+    setProduit(null);
     setMessage("");
     window.scrollTo(0, 0);
   }
@@ -369,7 +368,7 @@ export default function App() {
 
     event.preventDefault();
     setVueClient(null);
-    setProduitId(null);
+    setProduit(null);
     setMessage("");
     window.scrollTo(0, 0);
   }
@@ -407,6 +406,13 @@ export default function App() {
                       onClick={(event) => ouvrirVueClient(event, "commandes")}
                     >
                       Mes commandes
+                    </a>
+                    <a
+                      href="#mes-favoris"
+                      aria-current={vueClient === "favoris" ? "page" : undefined}
+                      onClick={(event) => ouvrirVueClient(event, "favoris")}
+                    >
+                      Mes favoris
                     </a>
                   </>
                 )}
@@ -575,6 +581,15 @@ export default function App() {
           </form>
         </dialog>
 
+        {estClient && favoris.erreur && (
+          <p role="alert" className="erreur-favoris">
+            {favoris.erreur}{" "}
+            <button className="avis-lien" type="button" onClick={favoris.actualiser}>
+              Actualiser
+            </button>
+          </p>
+        )}
+
         {vueClient === "commandes" && session?.user?.role === "client" ? (
           <MesCommandes
             key={session.user.id}
@@ -596,13 +611,16 @@ export default function App() {
             <button
               className="fiche-produit__retour"
               type="button"
-              onClick={retourAuCatalogue}
+              onClick={vueClient === "favoris"
+                ? (event) => ouvrirVueClient(event, "favoris")
+                : retourAuCatalogue}
             >
-              ← Retour au catalogue
+              {vueClient === "favoris" ? "← Retour aux favoris" : "← Retour au catalogue"}
             </button>
 
             <div className="fiche-produit__grille">
               <div className="produit-card__photo">
+                {estClient && <Coeur article={produit} favoris={favoris} />}
                 {produit.image ? (
                   <img src={produit.image} alt={produit.nom} />
                 ) : (
@@ -668,6 +686,25 @@ export default function App() {
                 </p>
               </div>
             </div>
+            <AvisProduit
+              key={produit.id + "-" + (session?.user?.id ?? "public")}
+              produitId={produit.id}
+              session={session}
+            />
+          </section>
+        ) : vueClient === "favoris" && estClient ? (
+          <section className="fiche-produit mes-favoris" id="mes-favoris">
+            <button type="button" className="fiche-produit__retour" onClick={retourAuCatalogue}>
+              ← Retour au catalogue
+            </button>
+            <h1>Mes favoris</h1>
+            {!favoris.liste && !favoris.erreur && <p role="status">Chargement des favoris…</p>}
+            {favoris.liste?.length === 0 && (
+              <p className="panier__vide">Sélectionnez le cœur sur un produit pour le retrouver ici.</p>
+            )}
+            {favoris.liste?.length > 0 && (
+              <GrilleProduits articles={favoris.liste} favoris={favoris} onVoir={voirProduit} />
+            )}
           </section>
         ) : (
           <>
@@ -729,53 +766,11 @@ export default function App() {
 
             {!chargement && !erreur && produits.length > 0 && (
               <>
-                <div className="catalogue-grid">
-                  {produits.map((article) => (
-                    <article className="produit-card" key={article.id}>
-                      <div className="produit-card__photo">
-                        {article.image ? (
-                          <img
-                            src={article.image}
-                            alt={article.nom}
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span>Photo indisponible</span>
-                        )}
-                      </div>
-
-                      <div className="produit-card__content">
-                        <h3>{article.nom}</h3>
-                        <p>{article.vendeur}</p>
-                        <p>
-                          {article.stockKg > 0
-                            ? `${article.stockKg} kg disponibles`
-                            : "Rupture de stock"}
-                        </p>
-                        <p className="produit-card__prix">
-                          {Number(article.prixParKg).toLocaleString("fr-MA", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}{" "}
-                          DH/kg
-                        </p>
-
-                        <button
-                          type="button"
-                          aria-pressed={article.id === produitId}
-                          onClick={() => {
-                            setProduitId(article.id);
-                            setQuantite("1");
-                            setMessage("");
-                            window.scrollTo(0, 0);
-                          }}
-                        >
-                          Voir le produit
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                <GrilleProduits
+                  articles={produits}
+                  favoris={estClient ? favoris : null}
+                  onVoir={voirProduit}
+                />
 
                 {dernierePage > 1 && (
                   <nav className="catalogue-pagination" aria-label="Pagination du catalogue">

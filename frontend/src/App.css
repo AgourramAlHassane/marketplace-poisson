@@ -1187,3 +1187,232 @@ body {
     margin: 0;
   }
 }
+
+/* Favoris et avis */
+.produit-card__photo {
+  position: relative;
+}
+
+.produit-card__photo button.coeur-favori {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #082033;
+  background: white;
+  box-shadow: 0 2px 9px #08203324;
+  cursor: pointer;
+}
+
+.produit-card__photo button.coeur-favori[aria-pressed="true"],
+.produit-card__photo button.coeur-favori:hover {
+  background: white;
+  color: #bb2547;
+}
+
+.coeur-favori:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.mes-favoris {
+  max-width: 1600px;
+}
+
+.mes-favoris .catalogue-grid {
+  padding: 0;
+}
+
+.mes-favoris .produit-card__photo {
+  border-radius: 0;
+}
+
+.avis-produit {
+  border-top: 1px solid #dce5eb;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  color: #082033;
+}
+
+.avis-produit h2, .avis-produit h3, .avis-produit p {
+  margin: 0 0 0.6rem;
+}
+
+.avis-produit article {
+  border-top: 1px solid #dce5eb;
+  padding: 1.2rem 0;
+  overflow-wrap: anywhere;
+}
+
+.avis-produit article p {
+  margin-top: 0.5rem;
+  white-space: pre-wrap;
+}
+
+.avis-produit form {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1.25rem;
+  margin: 1rem 0;
+  border-radius: 1rem;
+  background: #f4f8fa;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.avis-produit input, .avis-produit textarea {
+  font: inherit;
+  border: 1px solid #c8d8e1;
+  border-radius: 0.5rem;
+  padding: 0.7rem;
+  background: #fff;
+  color: #082033;
+}
+
+.avis-produit input {
+  width: 5rem;
+}
+
+.avis-produit textarea {
+  resize: vertical;
+}
+
+.avis-produit form button {
+  justify-self: start;
+}
+
+.avis-lien {
+  background: transparent;
+  border: none;
+  color: #00666b;
+  font: inherit;
+  padding: 0.4rem 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.avis-produit [role="alert"], .erreur-favoris {
+  color: #a12626;
+}
+
+.avis-produit [role="status"] {
+  color: #00666b;
+}
+
+/* Affichage compact sur ordinateur, basé sur la maquette à 80 %. */
+@media (min-width: 1025px) {
+  html:root {
+    font-size: 90%; /* 14,4 px avec le réglage navigateur de 16 px */
+    letter-spacing: 0.01rem;
+  }
+
+  h1 {
+    font-size: 3.111rem;
+    letter-spacing: -0.0933rem;
+    margin-block: 1.778rem;
+  }
+
+  h2 {
+    font-size: 1.333rem;
+    letter-spacing: -0.0133rem;
+    margin-bottom: 0.444rem;
+  }
+
+  .fish-header,
+  .fish-intro,
+  .catalogue-filtres,
+  .catalogue-grid,
+  .fish-footer__inner,
+  .mes-favoris {
+    max-width: 1280px;
+  }
+
+  .fish-header {
+    min-height: 61px;
+  }
+
+  .fish-brand img {
+    width: 136px;
+  }
+
+  .fish-footer__brand img {
+    width: 120px;
+  }
+
+  .fiche-produit:not(.mes-favoris, .historique) {
+    max-width: 960px;
+  }
+
+  .historique {
+    max-width: 840px;
+  }
+
+  .fish-login-dialog {
+    width: min(320px, calc(100% - 2rem));
+  }
+
+  .catalogue-filtres input,
+  .catalogue-filtres select,
+  .catalogue-filtres button,
+  .catalogue-pagination button,
+  .fish-login-close {
+    min-height: 36px;
+  }
+
+  .coeur-favori svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Espacement de la fiche produit */
+
+.fiche-produit__infos h1 {
+    margin-top: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.fiche-produit__infos .produit-card__prix {
+    margin-bottom: 0.4rem;
+}
+
+.fiche-produit__infos form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 1.5rem;
+}
+
+.fiche-produit__infos form label {
+    margin-bottom: 0.6rem;
+}
+
+.fiche-produit__infos form input {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.fiche-produit__infos form p {
+    margin: 0 0 1rem;
+    font-weight: 500;
+}
+
+.fiche-produit__infos form button {
+    margin-top: 0;
+    padding: 0.75rem 1.25rem;
+}
+
+.fiche-produit__infos .fiche-produit__message {
+    margin-top: 1rem;
+}
+
+.avis-produit {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+}
