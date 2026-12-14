@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import Panier from "./Panier";
+import MesCommandes from "./MesCommandes";
 
 const etapesSuivi = [
   "Confirmée",
@@ -24,7 +25,7 @@ export default function App() {
   const [rechercheAppliquee, setRechercheAppliquee] = useState("");
   const [categorie, setCategorie] = useState("");
   const [ajoutEnCours, setAjoutEnCours] = useState(false);
-  const [panierOuvert, setPanierOuvert] = useState(false);
+  const [vueClient, setVueClient] = useState(null);
 
   const loginDialogRef = useRef(null);
   const [connexionEnCours, setConnexionEnCours] = useState(false);
@@ -126,7 +127,7 @@ export default function App() {
       });
 
       if (response.ok || response.status === 401) {
-        setPanierOuvert(false);
+        setVueClient(null);
         setSession(null);
         return;
       }
@@ -355,11 +356,19 @@ export default function App() {
     }
   }
 
+  function ouvrirVueClient(event, vue) {
+    event.preventDefault();
+    setVueClient(vue);
+    setProduitId(null);
+    setMessage("");
+    window.scrollTo(0, 0);
+  }
+
   function retourAuCatalogue(event) {
-    if (!produit && !panierOuvert) return;
+    if (!produit && !vueClient) return;
 
     event.preventDefault();
-    setPanierOuvert(false);
+    setVueClient(null);
     setProduitId(null);
     setMessage("");
     window.scrollTo(0, 0);
@@ -384,16 +393,22 @@ export default function App() {
             {session ? (
               <>
                 {session.user.role === "client" && (
-                  <a
-                    href="#panier"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      setPanierOuvert(true);
-                      window.scrollTo(0, 0);
-                    }}
-                  >
-                    Panier
-                  </a>
+                  <>
+                    <a
+                      href="#panier"
+                      aria-current={vueClient === "panier" ? "page" : undefined}
+                      onClick={(event) => ouvrirVueClient(event, "panier")}
+                    >
+                      Panier
+                    </a>
+                    <a
+                      href="#mes-commandes"
+                      aria-current={vueClient === "commandes" ? "page" : undefined}
+                      onClick={(event) => ouvrirVueClient(event, "commandes")}
+                    >
+                      Mes commandes
+                    </a>
+                  </>
                 )}
                 <span>Bonjour, {session.user.name}</span>
                 <button
@@ -560,7 +575,13 @@ export default function App() {
           </form>
         </dialog>
 
-        {panierOuvert && session?.user?.role === "client" ? (
+        {vueClient === "commandes" && session?.user?.role === "client" ? (
+          <MesCommandes
+            key={session.user.id}
+            token={session.token}
+            onRetour={retourAuCatalogue}
+          />
+        ) : vueClient === "panier" && session?.user?.role === "client" ? (
           <Panier
             key={session.user.id}
             token={session.token}

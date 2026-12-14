@@ -997,3 +997,193 @@ body {
 .panier__checkout .panier__retrait {
     justify-self: start;
 }
+
+/* Historique des commandes du restaurant */
+.fish-header nav a[aria-current="page"] {
+  color: #00666b;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.historique {
+  max-width: 1050px;
+  color: #082033;
+}
+
+.historique h1,
+.historique h2 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.historique h1 {
+  font-size: clamp(1.65rem, 4vw, 2.3rem);
+}
+
+.historique h2,
+.historique__prix {
+  font-size: 1.15rem;
+}
+
+.historique__ligne,
+.historique__outils {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.historique__ligne {
+  justify-content: space-between;
+}
+
+.historique__outils > * {
+  font: inherit;
+  font-size: 0.9rem;
+  background: white;
+  border: 1px solid #c8d8e1;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  color: #082033;
+  cursor: pointer;
+}
+
+.historique__outils button {
+  border-color: #00666b;
+  color: #00666b;
+}
+
+.historique button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.historique__carte {
+  margin-top: 1.25rem;
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  border: 1px solid #dce5eb;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.historique time,
+.historique p {
+  font-size: 0.9rem;
+  color: #526473;
+}
+
+.historique p {
+  margin: 0.4rem 0;
+}
+
+.historique [role="alert"] {
+  color: #a12626;
+}
+
+.historique__suivi {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0;
+  margin: 1.5rem 0;
+  list-style: none;
+  color: #526473;
+  font-size: 0.85rem;
+}
+
+.historique__suivi li {
+  text-align: center;
+  line-height: 1.4;
+}
+
+.historique__suivi li::before {
+  content: "";
+  display: block;
+  height: 5px;
+  border-radius: 1rem;
+  background: #e1e9ee;
+  margin-bottom: 0.5rem;
+}
+
+.historique__suivi .atteinte::before {
+  background: #00757a;
+}
+
+.historique__suivi [aria-current="step"] {
+  font-weight: 700;
+  color: #00666b;
+}
+
+.historique__actions {
+  border-top: 1px solid #dce5eb;
+  padding-top: 1rem;
+  display: flow-root;
+}
+
+.historique__actions button {
+  float: right;
+  font-size: 0.9rem;
+}
+
+.historique summary {
+  width: fit-content;
+  cursor: pointer;
+  padding: 0.6rem 0;
+  color: #00666b;
+  font-weight: 600;
+}
+
+.historique summary:hover {
+  text-decoration: underline;
+}
+
+.historique details ul {
+  clear: both;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.historique details li {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #dce5eb;
+}
+
+@media (max-width: 620px) {
+  .fish-header {
+    flex-wrap: wrap;
+  }
+
+  .fish-header .fish-nav {
+    justify-content: flex-start;
+  }
+
+  .historique__actions button {
+    float: none;
+    width: 100%;
+    margin-bottom: 0.4rem;
+  }
+
+  .historique__suivi {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .historique__suivi {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .historique__suivi li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .historique__suivi li::before {
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: 0;
+  }
+}
