@@ -43,9 +43,18 @@ class OrderController extends Controller
     // Confirmer une commande
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'adresse_livraison' => 'required|string|max:255',
-        ]);
+       $validated = $request->validate([
+    'adresse_livraison' => 'required|string|max:255',
+    'telephone_livraison' => [
+        'required',
+        'string',
+        'max:32',
+        'regex:/^\+?[0-9](?:[ -]?[0-9]){6,14}$/D',
+    ],
+], [
+    'telephone_livraison.required' => 'Saisissez un numéro de téléphone pour la livraison.',
+    'telephone_livraison.regex' => 'Saisissez un numéro valide, par exemple 06 12 34 56 78 ou +212 6 12 34 56 78.',
+]);
 
         $userId = $request->user()->id;
 
@@ -71,6 +80,7 @@ class OrderController extends Controller
                 'total' => 0,
                 'statut' => 'confirmee',
                 'adresse_livraison' => $validated['adresse_livraison'],
+                'telephone_livraison' => $validated['telephone_livraison'],
                 'statut_paiement' => 'paye',
             ]);
 
@@ -120,25 +130,27 @@ class OrderController extends Controller
 
             // Vider le panier après confirmation
             CartItem::where('user_id', $userId)->delete();
-// Notification du client
-MarketplaceNotification::create([
-    'user_id' => $userId,
-    'titre' => 'Commande confirmée',
-    'message' => "Votre commande #{$order->id} a été confirmée.",
-]);
 
-// Notification de chaque vendeur concerné
-$vendeurs = $order->items()
-    ->distinct()
-    ->pluck('vendeur_id');
+            // Notification du client
+            MarketplaceNotification::create([
+                'user_id' => $userId,
+                'titre' => 'Commande confirmée',
+                'message' => "Votre commande #{$order->id} a été confirmée.",
+            ]);
 
-foreach ($vendeurs as $vendeurId) {
-    MarketplaceNotification::create([
-        'user_id' => $vendeurId,
-        'titre' => 'Nouvelle commande',
-        'message' => "Vous avez reçu la commande #{$order->id}.",
-    ]);
-}
+            // Notification de chaque vendeur concerné
+            $vendeurs = $order->items()
+                ->distinct()
+                ->pluck('vendeur_id');
+
+            foreach ($vendeurs as $vendeurId) {
+                MarketplaceNotification::create([
+                    'user_id' => $vendeurId,
+                    'titre' => 'Nouvelle commande',
+                    'message' => "Vous avez reçu la commande #{$order->id}.",
+                ]);
+            }
+
             return $order->load('items');
         }, 3);
 
@@ -164,68 +176,67 @@ foreach ($vendeurs as $vendeurId) {
 
     // Marquer un article comme prêt
     public function preparer(Request $request, OrderItem $item)
-{
-    abort_unless(
-        $item->vendeur_id == $request->user()->id,
-        403
-    );
-
-    $order = DB::transaction(function () use ($item) {
-
-        $order = Order::whereKey($item->order_id)
-            ->lockForUpdate()
-            ->firstOrFail();
-
+    {
         abort_unless(
-            in_array($order->statut, ['confirmee', 'prete']),
-            409,
-            'Cette commande ne peut plus être modifiée.'
+            $item->vendeur_id == $request->user()->id,
+            403
         );
 
-        $item->update([
-            'statut' => 'pret',
-        ]);
+        $order = DB::transaction(function () use ($item) {
 
-        $reste = $order->items()
-            ->where('statut', '!=', 'pret')
-            ->exists();
+            $order = Order::whereKey($item->order_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (!$reste) {
-            $order->update([
-                'statut' => 'prete',
+            abort_unless(
+                in_array($order->statut, ['confirmee', 'prete']),
+                409,
+                'Cette commande ne peut plus être modifiée.'
+            );
+
+            $item->update([
+                'statut' => 'pret',
             ]);
+
+            $reste = $order->items()
+                ->where('statut', '!=', 'pret')
+                ->exists();
+
+            if (!$reste) {
+                $order->update([
+                    'statut' => 'prete',
+                ]);
+            }
+
+            return $order;
+        }, 3);
+
+        // Attribution automatique du livreur
+        if ($order->statut === 'prete') {
+            app(DeliveryService::class)
+                ->attribuerCommandesEnAttente();
         }
 
-        return $order;
-    }, 3);
+        $order->refresh();
 
-    // Attribution automatique du livreur
-    if ($order->statut === 'prete') {
-        app(DeliveryService::class)
-            ->attribuerCommandesEnAttente();
+        return response()->json([
+            'message' => 'Article préparé.',
+            'statut_commande' => $order->statut,
+            'livreur_id' => $order->livreur_id,
+        ]);
     }
 
-    $order->refresh();
+    public function downloadPdf(Request $request, Order $order)
+    {
+        abort_unless(
+            (int) $order->client_id === (int) $request->user()->id,
+            403
+        );
 
-    return response()->json([
-        'message' => 'Article préparé.',
-        'statut_commande' => $order->statut,
-        'livreur_id' => $order->livreur_id,
-    ]);
-}
+        $order->load(['client:id,name', 'items.vendeur:id,name']);
 
-public function downloadPdf(Request $request, Order $order)
-{
-    abort_unless(
-        (int) $order->client_id === (int) $request->user()->id,
-        403
-    );
-
-    $order->load(['client:id,name', 'items.vendeur:id,name']);
-
-    return Pdf::loadView('pdf.order-summary', ['order' => $order])
-        ->setPaper('a4')
-        ->download("commande-{$order->id}.pdf");
-}
-
+        return Pdf::loadView('pdf.order-summary', ['order' => $order])
+            ->setPaper('a4')
+            ->download("commande-{$order->id}.pdf");
+    }
 }

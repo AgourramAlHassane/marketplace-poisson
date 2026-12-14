@@ -1,0 +1,21 @@
+ backend/Dockerfile                                 |  12 [32m+[m[31m-[m
+ backend/app/Http/Controllers/AuthController.php    |   6 [32m+[m[31m-[m
+ backend/app/Http/Controllers/CartController.php    |  84 [32m+[m[31m-[m
+ backend/app/Http/Controllers/OrderController.php   | 153 [32m++[m[31m--[m
+ backend/app/Models/Order.php                       |   1 [32m+[m
+ ...106_add_telephone_livraison_to_orders_table.php |  22 [32m+[m
+ backend/public/fish2chef-logo.png                  | Bin [31m0[m -> [32m634116[m bytes
+ .../resources/views/pdf/order-summary.blade.php    | 145 [32m+++[m[31m-[m
+ backend/routes/api.php                             |   4 [32m+[m
+ frontend/index.html                                |  25 [32m+[m[31m-[m
+ frontend/public/Refined navy fish favicon.png      | Bin [31m0[m -> [32m391312[m bytes
+ frontend/public/fish2chef-logo.png                 | Bin [31m0[m -> [32m634116[m bytes
+ frontend/public/products/crevettes-roses.jpg       | Bin [31m0[m -> [32m187337[m bytes
+ frontend/public/products/crevettes.jpg             | Bin [31m0[m -> [32m167680[m bytes
+ frontend/public/products/sardines.jpg              | Bin [31m0[m -> [32m177297[m bytes
+ frontend/public/products/thon-rouge.jpg            | Bin [31m0[m -> [32m158851[m bytes
+ frontend/src/App.css                               | 808 [32m+++++++++++++++++++[m[31m-[m
+ frontend/src/App.jsx                               | 845 [32m++++++++++++++++++[m[31m---[m
+ frontend/src/Panier.jsx                            | 516 [32m+++++++++++++[m
+ frontend/src/index.css                             |  17 [32m+[m[31m-[m
+ 20 files changed, 2388 insertions(+), 250 deletions(-)

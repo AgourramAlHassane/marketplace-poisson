@@ -14,13 +14,17 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
+            'role' => 'sometimes|required|in:client,vendeur',
         ]);
 
-        $user = User::create([
+        $user = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+
+        $user->role = $validated['role'] ?? 'client';
+        $user->save();
 
         return response()->json([
             'message' => 'Inscription réussie.',

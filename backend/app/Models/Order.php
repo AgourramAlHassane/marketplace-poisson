@@ -13,6 +13,7 @@ class Order extends Model
         'statut',
         'adresse_livraison',
         'statut_paiement',
+        'telephone_livraison',
     ];
 
     protected $casts = [

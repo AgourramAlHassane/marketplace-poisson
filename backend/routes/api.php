@@ -92,6 +92,10 @@ Route::middleware('auth:sanctum')->group(function () {
             CartController::class, 'store'
         ]);
 
+        Route::patch('/cart/{id}', [
+            CartController::class, 'update'
+        ])->whereNumber('id');
+
         Route::delete('/cart', [
             CartController::class, 'clear'
         ]);
