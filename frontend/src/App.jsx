@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import Notifications, { Cloche } from "./Notifications";
+import useNotifications from "./useNotifications";
+import EspaceAdmin from "./EspaceAdmin";
 import EspaceLivreur from "./EspaceLivreur";
 import EspaceVendeur from "./EspaceVendeur";
 import AvisProduit from "./AvisProduit";
@@ -49,6 +52,7 @@ export default function App() {
     }
   });
 
+  const boite = useNotifications(session?.token, vueActive === "notifications");
   const estClient = session?.user?.role === "client";
   const favoris = useFavoris(estClient ? session.token : null);
 
@@ -449,6 +453,14 @@ export default function App() {
                     </a>
                   </>
                 )}
+                {session.user.role === "admin" && (
+                  <a href="#administration"
+                    aria-current={vueActive === "admin" ? "page" : undefined}
+                    onClick={(event) => ouvrirVue(event, "admin")}>
+                    Administration
+                  </a>
+                )}
+                <Cloche total={boite.total} active={vueActive === "notifications"} ouvrir={ouvrirVue} />
                 <span>Bonjour, {session.user.name}</span>
                 <button
                   type="button"
@@ -623,7 +635,11 @@ export default function App() {
           </p>
         )}
 
-        {session?.user?.role === "livreur" && ["tableau-livreur", "mes-livraisons"].includes(vueActive) ? (
+        {session && vueActive === "notifications" ? (
+          <Notifications key={session.user.id} boite={boite} onRetour={retourAuCatalogue} />
+        ) : session?.user?.role === "admin" && vueActive === "admin" ? (
+          <EspaceAdmin key={session.user.id} token={session.token} onRetour={retourAuCatalogue} />
+        ) : session?.user?.role === "livreur" && ["tableau-livreur", "mes-livraisons"].includes(vueActive) ? (
           <EspaceLivreur
             key={session.user.id}
             token={session.token}

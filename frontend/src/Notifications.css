@@ -1,0 +1,33 @@
+.fish-header .fn-cloche {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.6rem; height: 2.6rem; position: relative; flex-shrink: 0;
+}
+.fn-cloche span {
+  position: absolute; top: 0; right: -.2rem;
+  min-width: 1.2rem; padding: 0 .25rem; box-sizing: border-box;
+  border-radius: 1rem; font-size: .76rem; line-height: 1.2rem;
+  text-align: center; background: #b32243; color: white; font-weight: 700;
+}
+.fn-page {
+  box-sizing: border-box; width: 100%; max-width: 900px; margin: auto;
+  padding: 2.5rem clamp(1rem,3vw,2rem) 4rem; color: #071f33;
+  text-align: left; overflow-wrap: anywhere;
+}
+.fn-page h1 { font-size: clamp(1.8rem,3vw,2.5rem); margin: 0; }
+.fn-page h2 { font-size: 1.1rem; margin: 0; }
+.fn-page p { margin: .75rem 0; color: #43596c; }
+.fn-page [role=alert] { color: #a82136; }
+.fn-row, .fn-filtres > div { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.fn-row { justify-content: space-between; }
+.fn-filtres { margin-block: 1.5rem; }
+.fn-page .fn-row button {
+  cursor: pointer; font: inherit; color: #00676c; background: white;
+  border: 1px solid #bad2d8; border-radius: 8px; padding: .65rem .85rem;
+}
+.fn-page .fn-row button[aria-pressed=true] { background: #071f33; color: white; border-color: #071f33; }
+.fn-page .fn-row .fn-lien { border: none; background: transparent; padding: .45rem 0; text-decoration: underline; }
+.fn-page .fn-row button:disabled { opacity: .55; cursor: default; }
+.fn-page article { border: 1px solid #d9e5ed; border-radius: 14px; margin-bottom: 1rem; padding: 1.15rem; }
+.fn-page .fn-neuve { background: #f1f9f9; border-left: 4px solid #00767a; }
+.fn-page time { color: #526477; font-size: .9rem; }
+.fn-page strong { color: #00676c; font-size: .9rem; }

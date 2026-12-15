@@ -1,0 +1,47 @@
+.fish-admin { width:100%; max-width:1080px; margin:0 auto; padding:2.5rem clamp(1rem,3vw,2rem) 4rem; color:#071f33; text-align:left; overflow-wrap:anywhere }
+.fish-admin, .fish-admin * { box-sizing:border-box }
+.fish-admin h1 { font-size:clamp(1.8rem,3vw,2.5rem); margin:0 }
+.fish-admin h3 { font-size:1.15rem; margin:0 }
+.fish-admin p { margin:.8rem 0; color:#526477 }
+.fish-admin summary, .fish-admin button { cursor:pointer }
+.fish-admin summary, .fish-admin [role=status] { color:#00676c }
+.fish-admin .fa-wait { color:#935100 }
+.fish-admin [role=alert] { color:#a82136 }
+.fish-admin button:disabled { opacity:.55; cursor:default }
+.fa-row, .fa-tabs { display:flex; align-items:center; flex-wrap:wrap; gap:.85rem }
+.fa-row { justify-content:space-between }
+.fa-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin:1.5rem 0 2rem }
+.fa-stats > div, .fa-box { border:1px solid #d9e5ed; padding:1.15rem; border-radius:14px }
+.fa-stats > div { background:#f5f8fa }
+.fa-stats dd { margin:.6rem 0 0; font-size:1.45rem; font-weight:700 }
+.fa-stats > div:first-child, .fish-admin .fa-btn[aria-pressed=true] { background:#071f33; color:white; border-color:#071f33 }
+.fa-box, .fa-tools, .fa-box form { margin-top:1rem }
+.fa-box { margin-bottom:1rem }
+.fish-admin .fa-btn, .fish-admin input, .fish-admin select { background:white; color:#00636a; border:1px solid #00767a; font:inherit; padding:.7rem 1rem; border-radius:8px; max-width:100% }
+.fish-admin input, .fish-admin select { border-color:#c6d7e3; color:inherit }
+@media(max-width:900px){ .fa-stats {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:540px){
+  .fa-stats {grid-template-columns:1fr; gap:.55rem}
+  .fa-stats > div {display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.8rem}
+  .fa-stats dd {margin:0; font-size:1.1rem}
+  .fish-admin input, .fish-admin select, .fish-admin .fish-login-button {width:100%}
+}
+
+.fa-users { margin-top: 1.6rem; }
+.fa-users fieldset {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  border: 0;
+  padding: 0;
+  margin: 1.25rem 0;
+  min-width: 0;
+  gap: 1rem;
+}
+.fa-users label { display: grid; gap: .45rem; min-width: 0; }
+.fa-users label input { min-width: 0; width: 100%; }
+.fa-wide { grid-column: 1 / -1; }
+.fa-users article p { margin: .25rem 0 0; }
+.fa-users article span { color: #00676c; font-weight: 600; }
+@media (max-width: 640px) {
+  .fa-users fieldset { grid-template-columns: minmax(0,1fr); }
+}
