@@ -618,7 +618,9 @@ body {
 }
 
 .catalogue-filtres input[type="search"]::-webkit-search-cancel-button,
-#mes-produits input[type="search"]::-webkit-search-cancel-button {
+#mes-produits input[type="search"]::-webkit-search-cancel-button,
+#mes-livraisons input[type="search"]::-webkit-search-cancel-button,
+#administration input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;

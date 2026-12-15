@@ -45,3 +45,19 @@
 @media (max-width: 640px) {
   .fa-users fieldset { grid-template-columns: minmax(0,1fr); }
 }
+
+.fa-users .fa-password {
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+}
+
+.fa-users .fa-password .fish-password-field {
+  margin: 0;
+}
+
+.fa-users .fa-password input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline-end: 3rem;
+}

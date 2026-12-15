@@ -26,6 +26,49 @@ async function comptes(token, signal, champs) {
   return data;
 }
 
+function ChampMotDePasse({ name, label }) {
+  const [visible, setVisible] = useState(false);
+  const id = `admin-${name}`;
+
+  return (
+    <div className="fa-password">
+      <label htmlFor={id}>{label}</label>
+      <div className="fish-password-field">
+        <input
+          id={id}
+          name={name}
+          type={visible ? "text" : "password"}
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
+        <button
+          type="button"
+          className="fish-password-eye"
+          aria-controls={id}
+          aria-label={`${visible ? "Masquer" : "Afficher"} ${label.toLowerCase()}`}
+          onClick={() => setVisible((actuel) => !actuel)}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+            {visible && <path d="M3 3l18 18" />}
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Utilisateurs({ token, version, apresCreation }) {
   const [liste, setListe] = useState(null);
   const [filtre, setFiltre] = useState("");
@@ -117,12 +160,14 @@ export default function Utilisateurs({ token, version, apresCreation }) {
             <label className="fa-wide">Adresse e-mail
               <input type="email" name="email" autoComplete="off" required maxLength={255} />
             </label>
-            <label>Mot de passe (8 caractères minimum)
-              <input type="password" name="password" autoComplete="new-password" required minLength={8} />
-            </label>
-            <label>Confirmer le mot de passe
-              <input type="password" name="password_confirmation" autoComplete="new-password" required minLength={8} />
-            </label>
+            <ChampMotDePasse
+              name="password"
+              label="Mot de passe (8 caractères minimum)"
+            />
+            <ChampMotDePasse
+              name="password_confirmation"
+              label="Confirmer le mot de passe"
+            />
           </fieldset>
           <div className="fa-tabs">
             <button className="fish-login-button" disabled={envoi || charge}>
